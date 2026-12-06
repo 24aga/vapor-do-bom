@@ -3,6 +3,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const app = $("#app");
+  const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
   const PER_PAGE = 12;
 
   const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -39,8 +40,8 @@
 
   /* ---------- Carrinho ---------- */
   const cart = {
-    items: (() => { try { return JSON.parse(localStorage.getItem("vdb_cart2") || "[]"); } catch { return []; } })(),
-    save() { localStorage.setItem("vdb_cart2", JSON.stringify(this.items)); renderCart(); },
+    items: (() => { try { return JSON.parse(ls.get("vdb_cart2") || "[]"); } catch { return []; } })(),
+    save() { ls.set("vdb_cart2", JSON.stringify(this.items)); renderCart(); },
     add(item) {
       const it = this.items.find(i => i.id === item.id && i.variant === item.variant);
       it ? it.qty += item.qty : this.items.push(item);
@@ -107,8 +108,8 @@
     $("#menuToggle").onclick = () => { $("#nav").classList.add("on"); $("#overlay").classList.add("on"); };
     $("#nav").addEventListener("click", e => { if (e.target.closest("a")) closeAll(); });
     $("#searchForm").onsubmit = e => { e.preventDefault(); location.hash = "#/busca?q=" + encodeURIComponent($("#searchInput").value.trim()); };
-    if (!localStorage.getItem("vdb_age")) $("#ageGate").hidden = false;
-    $("#ageYes").onclick = () => { localStorage.setItem("vdb_age", "1"); $("#ageGate").hidden = true; };
+    if (!ls.get("vdb_age")) $("#ageGate").hidden = false;
+    $("#ageYes").onclick = () => { ls.set("vdb_age", "1"); $("#ageGate").hidden = true; };
   }
 
   /* ---------- Card ---------- */
@@ -389,7 +390,7 @@
       const msg = [`*Novo pedido — ${STORE.name}*`, "", ...lines.map(l => `• ${l.qty}x ${l.name}${l.variant ? ` (${l.variant})` : ""} — ${brl(l.price * l.qty)}`), "",
         `Subtotal: ${brl(sub)}`, `Pagamento: ${d.pag}${d.pag === "Pix" ? ` (${brl(pix(sub))})` : ""}`, "",
         `Nome: ${d.nome}`, `WhatsApp: ${d.tel}`, `Endereço: ${d.end} — ${d.bairro}, ${d.cidade} — CEP ${d.cep}`].join("\n");
-      window.open(waLink(msg), "_blank");
+      const a = document.createElement("a"); a.href = waLink(msg); a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
       cart.clear(); toast("Pedido enviado! Continue no WhatsApp.");
       location.hash = "#/pagina/obrigado";
     };
