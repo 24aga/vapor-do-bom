@@ -5,13 +5,15 @@ Site estático (HTML + CSS + JS puro, sem build). Pronto para subir na Hostinger
 ## Estrutura
 - `index.html` — página única (rotas por `#/`: home, categoria, produto, busca, ofertas, checkout)
 - `css/style.css` — identidade visual (paleta Vapor do Bom, Poppins)
-- `js/products.js` — **configuração da loja e catálogo** (WhatsApp, desconto Pix, parcelas, produtos)
+- `js/config.js` — **configuração da loja** (WhatsApp, desconto Pix, parcelas, menu, filtros)
+- `js/catalog.js` — catálogo completo (326 produtos, categorias, variações e preços), importado do WooCommerce
+- `assets/produtos/` — fotos dos produtos (WebP otimizado)
 - `js/app.js` — lógica (filtros, carrinho, checkout via WhatsApp)
 - `assets/` — logo
 
-## Editar produtos
-Abra `js/products.js`. Cada produto tem nome, marca, puffs, preço, sabores etc.
-Para usar foto real: coloque a imagem em `assets/produtos/` e adicione `image: "assets/produtos/arquivo.webp"`.
+## Catálogo
+`js/catalog.js` foi gerado a partir da loja WooCommerce (preços, variações, estoque, fotos e descrições).
+Cada produto tem `opts` (opções de compra), `vars` (variações com preço; `x:1` = esgotado), `facets` (filtros) e `img` (fotos).
 
 ## Rodar local
 ```bash
