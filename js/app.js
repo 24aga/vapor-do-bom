@@ -13,6 +13,20 @@
   const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const waLink = (text = "") => `https://wa.me/${STORE.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}`;
 
+  /* ---------- Desconto em toda a loja ---------- */
+  const OFF = STORE.storeDiscount || 0;
+  if (OFF > 0) {
+    const cut = v => Math.round(v * (1 - OFF) * 100) / 100;
+    PRODUCTS.forEach(p => {
+      p.old = p.old || p.price;
+      p.price = cut(p.price); p.max = cut(p.max);
+      p.vars.forEach(v => { v.r = v.r || v.p; v.p = cut(v.p); });
+    });
+  }
+  const offLabel = `${Math.round(OFF * 100)}% OFF`;
+  const pixLabel = `${Math.round(STORE.pixDiscount * 100)}% OFF no Pix`;
+  const PIXPROMO = STORE.pixDiscount >= 0.1;
+
   /* ---------- Categorias ---------- */
   const CATS = CATEGORIES_RAW;
   const catById = Object.fromEntries(CATS.map(c => [c.id, c]));
@@ -93,7 +107,7 @@
 
   /* ---------- Layout fixo ---------- */
   function shell() {
-    $("#topbar").textContent = STORE.topbar;
+    $("#topbar").textContent = OFF > 0 ? `🔥 ${offLabel} em toda a loja • ${STORE.topbar}` : PIXPROMO ? `🔥 ${pixLabel} em toda a loja • ${STORE.topbar}` : STORE.topbar;
     $("#navRow").innerHTML = NAV.map(s => catBySlug[s]).filter(Boolean).map(c => {
       const kids = children(c.id);
       return `<div class="nav-item"><a class="nav-link" href="#/categoria/${c.slug}">${esc(prettyCat(c.name))}${kids.length ? ' <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>' : ""}</a>
@@ -125,7 +139,7 @@
         ${puffs ? `<div class="card-meta"><span class="tag">${esc(puffs)}</span></div>` : ""}
         ${p.reviews ? `<div class="stars"><i>★</i>${p.rating.toFixed(1).replace(".", ",")} <span>(${p.reviews})</span></div>` : ""}
         <div class="price">${p.old ? `<s>${brl(p.old)}</s>` : ""}<strong>${range ? "<small>a partir de</small> " : ""}${brl(p.price)}</strong>
-          <div class="pix">${brl(pix(p.price))} no Pix</div><div class="inst">ou ${n}x de ${brl(p.price / n)} sem juros</div></div>
+          <div class="pix">${brl(pix(p.price))} no Pix${PIXPROMO ? ` <span class="pix-off">-${Math.round(STORE.pixDiscount * 100)}%</span>` : ""}</div><div class="inst">ou ${n}x de ${brl(p.price / n)} sem juros</div></div>
         <a class="btn btn-primary" href="#/produto/${p.slug}">${p.opts.length ? "Ver opções" : "Comprar"}</a>
       </div></article>`;
   }
@@ -154,10 +168,10 @@
       <section class="hero container"><div class="hero-card">
         <div class="hero-copy">
           <span class="eyebrow">● ${feat.length ? `Destaque: ${esc(featName)}` : "Entrega no mesmo dia em SP"}</span>
-          <h1>Mais sabor,<br>mais puffs, <span>do bom.</span></h1>
-          <p>Pods descartáveis, recarregáveis, juices e acessórios das melhores marcas, com envio rápido e atendimento de verdade.</p>
+          <h1>${OFF > 0 ? `${offLabel}<br>em <span>toda a loja.</span>` : PIXPROMO ? `${Math.round(STORE.pixDiscount * 100)}% OFF<br>pagando no <span>Pix.</span>` : `Mais sabor,<br>mais puffs, <span>do bom.</span>`}</h1>
+          <p>${OFF > 0 ? `Todos os pods, juices e acessórios com ${offLabel}, e ainda mais ${Math.round(STORE.pixDiscount * 100)}% no Pix.` : PIXPROMO ? `Todos os pods, juices e acessórios com ${Math.round(STORE.pixDiscount * 100)}% de desconto pagando no Pix. Ou em até ${STORE.maxInstallments}x sem juros no cartão.` : "Pods descartáveis, recarregáveis, juices e acessórios das melhores marcas, com envio rápido e atendimento de verdade."}</p>
           <div class="hero-ctas">${feat.length ? `<a class="btn btn-primary" href="#/busca?q=${encodeURIComponent(FEATURED[0])}">Comprar ${esc(featName)}</a>` : `<a class="btn btn-primary" href="#/categoria/pod-descartavel">Comprar pods descartáveis</a>`}<a class="btn btn-ghost" href="#/ofertas">Ver ofertas</a></div>
-          <div class="hero-stats"><div><b>${PRODUCTS.length}+</b>produtos</div><div><b>${STORE.maxInstallments}x</b>sem juros</div><div><b>${STORE.pixDiscount * 100}% off</b>no Pix</div></div>
+          <div class="hero-stats"><div><b>${PRODUCTS.length}+</b>produtos</div><div><b>${OFF > 0 ? offLabel : STORE.maxInstallments + "x"}</b>${OFF > 0 ? "em tudo" : "sem juros"}</div><div><b>${Math.round(STORE.pixDiscount * 100)}% off</b>no Pix</div></div>
         </div>
         ${feat.length ? `<div class="hero-feat">${feat.slice(0, 4).map(p => `<a class="hf" href="#/produto/${p.slug}"><span class="hf-img ph">${photo(p.img[0], p.name, true)}<em>Destaque</em></span><b>${esc(p.name)}</b><span class="hf-price">${brl(p.price)} <small>${brl(pix(p.price))} no Pix</small></span></a>`).join("")}</div>`
           : `<div class="hero-art"><div class="pods">${podArt("#00B9F5", "#8618DC", "35K")}${podArt("#8618DC", "#D51AF0", "40K")}${podArt("#FFD600", "#FF7900", "20K")}</div></div>`}
@@ -166,7 +180,7 @@
       <div class="container">
         <div class="perks">
           <div class="perk"><i>${ICON.truck}</i><div><b>Entrega no mesmo dia</b><span>São Paulo e ABC, aprovação até 15h30</span></div></div>
-          <div class="perk"><i>${ICON.pix}</i><div><b>${STORE.pixDiscount * 100}% off no Pix</b><span>ou ${STORE.maxInstallments}x sem juros no cartão</span></div></div>
+          <div class="perk"><i>${ICON.pix}</i><div><b>${Math.round(STORE.pixDiscount * 100)}% off no Pix</b><span>ou ${STORE.maxInstallments}x sem juros no cartão</span></div></div>
           <div class="perk"><i>${ICON.shield}</i><div><b>Produtos originais</b><span>Garantia contra defeito de fábrica</span></div></div>
           <div class="perk"><i>${ICON.chat}</i><div><b>Atendimento humano</b><span>Tire dúvidas pelo WhatsApp</span></div></div>
         </div>
@@ -329,7 +343,7 @@
       const v = current(), price = v ? v.p : p.price, old = v ? v.r : p.old, n = installments(price);
       const range = !v && p.max > p.price + 0.001;
       $("#priceBox").innerHTML = `${old ? `<s>${brl(old)}</s>` : ""}<strong>${range ? "<small>a partir de</small> " : ""}${brl(price)}</strong>
-        <div class="pix">${brl(pix(price))} à vista no Pix (${STORE.pixDiscount * 100}% off)</div><div class="inst">ou em até ${n}x de ${brl(price / n)} sem juros</div>`;
+        <div class="pix">${brl(pix(price))} à vista no Pix (${Math.round(STORE.pixDiscount * 100)}% off)</div><div class="inst">ou em até ${n}x de ${brl(price / n)} sem juros</div>`;
       const soldOut = !p.stock || (p.vars.length && !live.length);
       const ready = !!v && !soldOut;
       const btn = $("#addCart");
@@ -408,7 +422,7 @@
     privacidade: ["Política de privacidade", "Usamos seus dados apenas para processar e entregar seu pedido. Não compartilhamos informações com terceiros."],
     "como-comprar": ["Como comprar", "Escolha o produto e as opções, adicione ao carrinho e finalize. Seu pedido chega no nosso WhatsApp para confirmação de frete e pagamento."],
     envio: ["Formas de envio", "Entrega no mesmo dia em São Paulo e ABC para pedidos aprovados até 15h30. Demais regiões via transportadora."],
-    pagamento: ["Pagamento", `Pix com ${STORE.pixDiscount * 100}% de desconto ou cartão de crédito em até ${STORE.maxInstallments}x sem juros.`],
+    pagamento: ["Pagamento", `Pix com ${Math.round(STORE.pixDiscount * 100)}% de desconto ou cartão de crédito em até ${STORE.maxInstallments}x sem juros.`],
     trocas: ["Trocas e devoluções", "Por questões de higiene, produtos abertos não podem ser trocados, exceto em caso de defeito de fábrica."],
     obrigado: ["Pedido enviado! 💜", "Recebemos seu pedido pelo WhatsApp. Em instantes nossa equipe confirma o frete e o pagamento."]
   };

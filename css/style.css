@@ -397,3 +397,5 @@ svg.art{height:auto;stroke:none;overflow:visible}
 .hf-price{font-weight:700;font-size:17px}
 .hf-price small{display:block;font-size:12px;font-weight:600;color:#4ef0c0}
 @media (max-width:900px){.hero-feat{order:-1;padding:22px 20px 0}.hero-copy{padding-top:22px}}
+.price .pix{font-size:14px}
+.pix-off{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:rgba(78,240,192,.14);border:1px solid rgba(78,240,192,.4);font-size:11px;font-weight:700;vertical-align:1px}
