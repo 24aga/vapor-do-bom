@@ -21,3 +21,7 @@ const NAV = ["pod-descartavel", "pod-recarregavel", "e-liquidos", "vape", "vapor
 
 /* Filtros exibidos na listagem, na ordem */
 const FILTERS = ["Tipo de Sabor", "Sabor", "Puffs", "Teor de nicotina", "Tipo de nicotina", "Quantidade em ml", "Resistência", "Ohm", "Cores"];
+
+/* Produtos em DESTAQUE: aparecem na capa e em 1º lugar em todas as listas.
+   Basta uma palavra do nome ou código (ex.: marca). Ordem = prioridade. */
+const FEATURED = ["ignite"];

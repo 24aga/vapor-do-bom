@@ -118,7 +118,7 @@
     const n = installments(p.price), range = p.max > p.price + 0.001;
     const puffs = (p.facets.Puffs || [])[0];
     return `<article class="card" style="animation-delay:${Math.min(i, 8) * 40}ms">
-      <a class="card-media ph" href="#/produto/${p.slug}" aria-label="${esc(p.name)}">${off ? `<span class="badge off">-${off}%</span>` : ""}${p.stock ? "" : `<span class="badge out">Esgotado</span>`}${photo(p.img[0], p.name)}</a>
+      <a class="card-media ph" href="#/produto/${p.slug}" aria-label="${esc(p.name)}">${off ? `<span class="badge off">-${off}%</span>` : ""}${p.stock ? "" : `<span class="badge out">Esgotado</span>`}${isFeat(p) ? `<span class="badge">Destaque</span>` : ""}${photo(p.img[0], p.name)}</a>
       <div class="card-body">
         <span class="card-brand">${esc(prettyCat((mainCat(p) || {}).name || ""))}</span>
         <a class="card-title" href="#/produto/${p.slug}">${esc(p.name)}</a>
@@ -137,11 +137,15 @@
     shield: '<svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4 3 7.5 7 9 4-1.5 7-5 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
     chat: '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-12 7l-5 1 1.4-4.2A8 8 0 1 1 21 12Z"/></svg>'
   };
-  const popular = (a, b) => b.reviews - a.reviews || b.rating - a.rating || b.id - a.id;
+  const featRank = p => { const h = norm(p.name + " " + p.sku); const i = FEATURED.findIndex(w => h.includes(norm(w))); return i < 0 ? 999 : i; };
+  const isFeat = p => featRank(p) < 999;
+  const popular = (a, b) => featRank(a) - featRank(b) || b.reviews - a.reviews || b.rating - a.rating || b.id - a.id;
   function home() {
     const pods = PRODUCTS.filter(p => p.stock && inCat(p, catBySlug["pod-descartavel"].id));
+    const feat = PRODUCTS.filter(p => p.stock && isFeat(p)).sort(popular);
+    const featName = FEATURED[0] ? FEATURED[0].replace(/^./, c => c.toUpperCase()) : "";
     const best = [...PRODUCTS].filter(p => p.stock).sort(popular).slice(0, 8);
-    const news = [...pods].sort((a, b) => b.id - a.id).slice(0, 8);
+    const news = [...pods].sort((a, b) => featRank(a) - featRank(b) || b.id - a.id).slice(0, 8);
     const offers = PRODUCTS.filter(p => p.old && p.stock).sort((a, b) => (b.old - b.price) / b.old - (a.old - a.price) / a.old).slice(0, 4);
     const navCats = NAV.map(s => catBySlug[s]).filter(Boolean);
     const catImg = c => (PRODUCTS.filter(p => p.stock && inCat(p, c.id)).sort(popular)[0] || {}).img?.[0];
@@ -149,13 +153,14 @@
     app.innerHTML = `
       <section class="hero container"><div class="hero-card">
         <div class="hero-copy">
-          <span class="eyebrow">● Entrega no mesmo dia em SP</span>
+          <span class="eyebrow">● ${feat.length ? `Destaque: ${esc(featName)}` : "Entrega no mesmo dia em SP"}</span>
           <h1>Mais sabor,<br>mais puffs, <span>do bom.</span></h1>
           <p>Pods descartáveis, recarregáveis, juices e acessórios das melhores marcas, com envio rápido e atendimento de verdade.</p>
-          <div class="hero-ctas"><a class="btn btn-primary" href="#/categoria/pod-descartavel">Comprar pods descartáveis</a><a class="btn btn-ghost" href="#/ofertas">Ver ofertas</a></div>
+          <div class="hero-ctas">${feat.length ? `<a class="btn btn-primary" href="#/busca?q=${encodeURIComponent(FEATURED[0])}">Comprar ${esc(featName)}</a>` : `<a class="btn btn-primary" href="#/categoria/pod-descartavel">Comprar pods descartáveis</a>`}<a class="btn btn-ghost" href="#/ofertas">Ver ofertas</a></div>
           <div class="hero-stats"><div><b>${PRODUCTS.length}+</b>produtos</div><div><b>${STORE.maxInstallments}x</b>sem juros</div><div><b>${STORE.pixDiscount * 100}% off</b>no Pix</div></div>
         </div>
-        <div class="hero-art"><div class="pods">${podArt("#00B9F5", "#8618DC", "35K")}${podArt("#8618DC", "#D51AF0", "40K")}${podArt("#FFD600", "#FF7900", "20K")}</div></div>
+        ${feat.length ? `<div class="hero-feat">${feat.slice(0, 4).map(p => `<a class="hf" href="#/produto/${p.slug}"><span class="hf-img ph">${photo(p.img[0], p.name, true)}<em>Destaque</em></span><b>${esc(p.name)}</b><span class="hf-price">${brl(p.price)} <small>${brl(pix(p.price))} no Pix</small></span></a>`).join("")}</div>`
+          : `<div class="hero-art"><div class="pods">${podArt("#00B9F5", "#8618DC", "35K")}${podArt("#8618DC", "#D51AF0", "40K")}${podArt("#FFD600", "#FF7900", "20K")}</div></div>`}
       </div></section>
 
       <div class="container">
@@ -205,7 +210,7 @@
         Object.entries(st.f).every(([n, vals]) => !vals.length || (p.facets[n] || []).some(v => vals.includes(v))) &&
         (st.min === "" || p.price >= +st.min) && (st.max === "" || p.price <= +st.max));
       const sorters = { pop: popular, rating: (a, b) => b.rating - a.rating, new: (a, b) => b.id - a.id, asc: (a, b) => a.price - b.price, desc: (a, b) => b.price - a.price };
-      return list.sort((a, b) => (b.stock - a.stock) || sorters[st.sort](a, b));
+      return list.sort((a, b) => (b.stock - a.stock) || featRank(a) - featRank(b) || sorters[st.sort](a, b));
     }
     const group = n => {
       const entries = Object.entries(counts[n]); if (entries.length < 2 && !(st.f[n] || []).length) return "";
