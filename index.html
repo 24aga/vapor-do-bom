@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vapor do Bom — Pods Descartáveis, Recarregáveis e Acessórios</title>
+  <meta name="description" content="Vapor do Bom: pods descartáveis, pods recarregáveis, refis, juices e acessórios. Venda exclusiva para maiores de 18 anos.">
+  <meta name="theme-color" content="#11091C">
+  <link rel="icon" type="image/png" href="assets/logo-192.png">
+  <link rel="apple-touch-icon" href="assets/logo-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Verificação de idade -->
+  <div class="age-gate" id="ageGate" hidden>
+    <div class="age-card">
+      <img src="assets/logo.webp" alt="Vapor do Bom" width="120" height="120">
+      <h2>Você tem 18 anos ou mais?</h2>
+      <p>Os produtos deste site contêm nicotina, substância que causa dependência. Venda proibida para menores de 18 anos.</p>
+      <div class="age-actions">
+        <button class="btn btn-primary" id="ageYes">Sim, tenho 18+</button>
+        <a class="btn btn-ghost" href="https://www.google.com">Não</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="topbar" id="topbar"></div>
+
+  <header class="header">
+    <div class="container header-row">
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Abrir menu">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a href="#/" class="brand" aria-label="Vapor do Bom — início">
+        <img src="assets/logo.webp" alt="" width="52" height="52">
+        <span>Vapor<b>do Bom</b></span>
+      </a>
+      <form class="search" id="searchForm" role="search">
+        <input type="search" id="searchInput" placeholder="Buscar pods, sabores, marcas..." aria-label="Buscar">
+        <button aria-label="Pesquisar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      </form>
+      <div class="header-actions">
+        <a class="icon-btn hide-sm" id="waHeader" target="_blank" rel="noopener" aria-label="Atendimento WhatsApp">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12Z"/></svg>
+        </a>
+        <button class="cart-btn" id="cartBtn" aria-label="Abrir carrinho">
+          <svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>
+          <span class="cart-total" id="cartTotal">R$ 0,00</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="container nav-row" id="navRow"></div>
+    </nav>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="assets/logo.webp" alt="Vapor do Bom" width="96" height="96">
+        <p>Pods, refis e acessórios selecionados, com envio rápido e atendimento de verdade.</p>
+        <p class="warn">Venda proibida para menores de 18 anos. Este produto contém nicotina, substância que causa dependência.</p>
+      </div>
+      <div>
+        <h4>Institucional</h4>
+        <a href="#/pagina/sobre">Sobre nós</a>
+        <a href="#/pagina/garantia">Garantia</a>
+        <a href="#/pagina/privacidade">Política de privacidade</a>
+      </div>
+      <div>
+        <h4>Ajuda e compra</h4>
+        <a href="#/pagina/como-comprar">Como comprar</a>
+        <a href="#/pagina/envio">Formas de envio</a>
+        <a href="#/pagina/pagamento">Pagamento</a>
+        <a href="#/pagina/trocas">Trocas e devoluções</a>
+      </div>
+      <div>
+        <h4>Atendimento</h4>
+        <p id="footHours"></p>
+        <a id="footWa" target="_blank" rel="noopener">WhatsApp</a>
+        <a id="footMail"></a>
+        <div class="pay">
+          <span>Pix</span><span>Visa</span><span>Master</span><span>Elo</span><span>Boleto</span>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span id="footCopy"></span>
+      <span>Imagens meramente ilustrativas.</span>
+    </div>
+  </footer>
+
+  <a class="wa-float" id="waFloat" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+    <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12Z"/><path d="M9 9.5c.3 1.8 2.6 4.2 4.6 4.6l1-1 1.7.8c-.2 1-1 1.6-2 1.6-3 0-6.3-3.3-6.3-6.3 0-1 .6-1.8 1.6-2l.8 1.7-1 1Z" class="fill"/></svg>
+  </a>
+
+  <!-- Carrinho -->
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="cartDrawer" aria-label="Carrinho">
+    <div class="drawer-head">
+      <h3>Seu carrinho</h3>
+      <button class="icon-btn" id="cartClose" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="drawer-body" id="cartItems"></div>
+    <div class="drawer-foot" id="cartFoot"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
