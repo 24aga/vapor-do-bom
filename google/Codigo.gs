@@ -99,7 +99,9 @@ function criarPedido(d) {
   for (var i = 0; i < req.length; i++) {
     if (!limpo(c[req[i]], 120)) return { ok: false, erro: 'Preencha: ' + req[i] + '.' };
   }
-  var itens = Array.isArray(d.itens) ? d.itens.slice(0, 60) : [];
+  var itens = (Array.isArray(d.itens) ? d.itens.slice(0, 60) : []).map(function (it) {
+    return { id: it.id, nome: limpo(it.nome, 200), opcao: limpo(it.opcao, 200), qtd: it.qtd, preco: it.preco, img: /^assets\/[\w\-\/.]+$/.test(String(it.img || '')) ? it.img : '' };
+  });
   if (!itens.length) return { ok: false, erro: 'Carrinho vazio.' };
   var linhas = [], subtotal = 0;
   itens.forEach(function (it) {
@@ -186,8 +188,10 @@ function painelListar() {
   var cab = ABAS.pedidos, vals = sh.getRange(2, 1, n - 1, cab.length).getValues();
   return vals.map(function (v) {
     var o = obj(cab, v);
-    return { id: o.id, criado_em: iso(o.criado_em), status: o.status, nome: o.nome, cidade: o.cidade, uf: o.uf,
-      total_pix: o.total_pix, pagamento: o.pagamento, nao_lidas: Number(o.nao_lidas_loja) || 0, atualizado_em: iso(o.atualizado_em) };
+    var itens = String(o.itens || '').split('\n');
+    return { id: o.id, criado_em: iso(o.criado_em), status: o.status, nome: o.nome, whatsapp: o.whatsapp, cidade: o.cidade, uf: o.uf,
+      total_pix: Number(o.total_pix) || 0, pagamento: o.pagamento, nao_lidas: Number(o.nao_lidas_loja) || 0, atualizado_em: iso(o.atualizado_em),
+      resumo: itens[0] ? itens[0].replace(/ — R\$.*$/, '') + (itens.length > 1 ? ' +' + (itens.length - 1) : '') : '', tem_comprovante: !!o.comprovante_id };
   }).reverse();
 }
 

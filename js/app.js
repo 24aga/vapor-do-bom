@@ -501,7 +501,7 @@
       ls.set("vdb_cliente", JSON.stringify(cliente));
       try {
         const r = await api("criar_pedido", { cliente, site: d.site, obs: d.obs, pagamento: "Pix", frete, subtotal: sub, total_pix: total,
-          itens: lines.map(l => ({ id: l.id, nome: l.name, opcao: l.variant, qtd: l.qty, preco: l.price })) });
+          itens: lines.map(l => ({ id: l.id, nome: l.name, opcao: l.variant, qtd: l.qty, preco: l.price, img: l.img || "" })) });
         if (!r.ok) throw new Error(r.erro || "Não foi possível criar o pedido.");
         myOrders.add({ id: r.id, token: r.token, total, em: new Date().toISOString() });
         cart.clear();
