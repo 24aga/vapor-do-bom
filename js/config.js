@@ -11,6 +11,7 @@ const STORE = {
   deliveryDays: 10,                    // prazo de entrega em dias úteis (todo o Brasil)
   hours: "Segunda a sexta, das 09h às 18h",
   storeDiscount: 0,                    // desconto no preço normal em toda a loja (0.10 = 10%). 0 = desligado
+  allAvailable: true,                  // true = todos os sabores/opções disponíveis (ignora o estoque importado)
   pixDiscount: 0.30,                   // DESCONTO NO PIX (0.30 = 30%)
   maxInstallments: 4,                  // parcelas sem juros
   minInstallment: 20,                  // parcela mínima em R$

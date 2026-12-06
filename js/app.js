@@ -13,6 +13,9 @@
   const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const waLink = (text = "") => `https://wa.me/${STORE.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}`;
 
+  /* ---------- Estoque: tudo disponível ---------- */
+  if (STORE.allAvailable) PRODUCTS.forEach(p => { p.stock = 1; p.vars.forEach(v => delete v.x); });
+
   /* ---------- Desconto em toda a loja ---------- */
   const OFF = STORE.storeDiscount || 0;
   if (OFF > 0) {
