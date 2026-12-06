@@ -107,7 +107,7 @@
 
   /* ---------- Layout fixo ---------- */
   function shell() {
-    $("#topbar").textContent = OFF > 0 ? `🔥 ${offLabel} em toda a loja • ${STORE.topbar}` : PIXPROMO ? `🔥 ${pixLabel} em toda a loja • ${STORE.topbar}` : STORE.topbar;
+    $("#topbar").textContent = OFF > 0 ? `🔥 ${offLabel} em toda a loja • ${STORE.topbar}` : PIXPROMO ? `🔥 ${pixLabel} em todos os produtos • ${STORE.topbar}` : STORE.topbar;
     $("#navRow").innerHTML = NAV.map(s => catBySlug[s]).filter(Boolean).map(c => {
       const kids = children(c.id);
       return `<div class="nav-item"><a class="nav-link" href="#/categoria/${c.slug}">${esc(prettyCat(c.name))}${kids.length ? ' <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>' : ""}</a>
@@ -118,7 +118,7 @@
     $("#footWa").textContent = "WhatsApp: " + STORE.whatsapp.replace(/^55(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
     $("#footMail").textContent = STORE.email; $("#footMail").href = "mailto:" + STORE.email;
     $("#footHours").textContent = STORE.hours;
-    $("#footCopy").textContent = `© ${new Date().getFullYear()} ${STORE.name} — ${STORE.city}. Atendimento para todo o Brasil.`;
+    $("#footCopy").textContent = `© ${new Date().getFullYear()} ${STORE.name}. Entregamos em todo o Brasil.`;
     $("#menuToggle").onclick = () => { $("#nav").classList.add("on"); $("#overlay").classList.add("on"); };
     $("#nav").addEventListener("click", e => { if (e.target.closest("a")) closeAll(); });
     $("#searchForm").onsubmit = e => { e.preventDefault(); location.hash = "#/busca?q=" + encodeURIComponent($("#searchInput").value.trim()); };
@@ -167,9 +167,9 @@
     app.innerHTML = `
       <section class="hero container"><div class="hero-card">
         <div class="hero-copy">
-          <span class="eyebrow">● ${feat.length ? `Destaque: ${esc(featName)}` : "Entrega no mesmo dia em SP"}</span>
+          <span class="eyebrow">● ${feat.length ? `Destaque: ${esc(featName)}` : `Entrega para todo o Brasil`}</span>
           <h1>${OFF > 0 ? `${offLabel}<br>em <span>toda a loja.</span>` : PIXPROMO ? `${Math.round(STORE.pixDiscount * 100)}% OFF<br>pagando no <span>Pix.</span>` : `Mais sabor,<br>mais puffs, <span>do bom.</span>`}</h1>
-          <p>${OFF > 0 ? `Todos os pods, juices e acessórios com ${offLabel}, e ainda mais ${Math.round(STORE.pixDiscount * 100)}% no Pix.` : PIXPROMO ? `Todos os pods, juices e acessórios com ${Math.round(STORE.pixDiscount * 100)}% de desconto pagando no Pix. Ou em até ${STORE.maxInstallments}x sem juros no cartão.` : "Pods descartáveis, recarregáveis, juices e acessórios das melhores marcas, com envio rápido e atendimento de verdade."}</p>
+          <p>${OFF > 0 ? `Todos os pods, juices e acessórios com ${offLabel}, e ainda mais ${Math.round(STORE.pixDiscount * 100)}% no Pix.` : PIXPROMO ? `${Math.round(STORE.pixDiscount * 100)}% de desconto em todos os produtos pagando no Pix. Entrega em até ${STORE.deliveryDays} dias úteis para todo o Brasil e frete grátis acima de ${brl(STORE.freeShippingFrom)}.` : "Pods descartáveis, recarregáveis, juices e acessórios das melhores marcas, com envio rápido e atendimento de verdade."}</p>
           <div class="hero-ctas">${feat.length ? `<a class="btn btn-primary" href="#/busca?q=${encodeURIComponent(FEATURED[0])}">Comprar ${esc(featName)}</a>` : `<a class="btn btn-primary" href="#/categoria/pod-descartavel">Comprar pods descartáveis</a>`}<a class="btn btn-ghost" href="#/ofertas">Ver ofertas</a></div>
           <div class="hero-stats"><div><b>${PRODUCTS.length}+</b>produtos</div><div><b>${OFF > 0 ? offLabel : STORE.maxInstallments + "x"}</b>${OFF > 0 ? "em tudo" : "sem juros"}</div><div><b>${Math.round(STORE.pixDiscount * 100)}% off</b>no Pix</div></div>
         </div>
@@ -179,7 +179,7 @@
 
       <div class="container">
         <div class="perks">
-          <div class="perk"><i>${ICON.truck}</i><div><b>Entrega no mesmo dia</b><span>São Paulo e ABC, aprovação até 15h30</span></div></div>
+          <div class="perk"><i>${ICON.truck}</i><div><b>Entrega para todo o Brasil</b><span>Em até ${STORE.deliveryDays} dias úteis, frete grátis acima de ${brl(STORE.freeShippingFrom)}</span></div></div>
           <div class="perk"><i>${ICON.pix}</i><div><b>${Math.round(STORE.pixDiscount * 100)}% off no Pix</b><span>ou ${STORE.maxInstallments}x sem juros no cartão</span></div></div>
           <div class="perk"><i>${ICON.shield}</i><div><b>Produtos originais</b><span>Garantia contra defeito de fábrica</span></div></div>
           <div class="perk"><i>${ICON.chat}</i><div><b>Atendimento humano</b><span>Tire dúvidas pelo WhatsApp</span></div></div>
@@ -197,7 +197,7 @@
         </section>
 
         <section class="section promo">
-          <div class="promo-card promo-a"><h3>Frete grátis acima de ${brl(STORE.freeShippingFrom)}</h3><p>Monte seu combo de pods e economize no envio para todo o Brasil.</p><a class="btn btn-warm" href="#/categoria/pod-descartavel">Montar meu combo</a></div>
+          <div class="promo-card promo-a"><h3>Frete grátis acima de ${brl(STORE.freeShippingFrom)}</h3><p>Entrega em até ${STORE.deliveryDays} dias úteis em qualquer lugar do Brasil.</p><a class="btn btn-warm" href="#/categoria/pod-descartavel">Montar meu combo</a></div>
           <div class="promo-card promo-b"><h3>Pods recarregáveis</h3><p>Aparelhos, refis e cartuchos com troca rápida.</p><a class="btn btn-ghost" style="border-color:#fff" href="#/categoria/pod-recarregavel">Conhecer</a></div>
         </section>
 
@@ -399,6 +399,7 @@
           <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
           <div class="sum-row"><span>Subtotal</span><span>${brl(sub)}</span></div>
           <div class="sum-row"><span>Frete</span><span>${sub >= STORE.freeShippingFrom ? "Grátis" : "A calcular"}</span></div>
+          <div class="sum-row"><span>Prazo</span><span>até ${STORE.deliveryDays} dias úteis</span></div>
           <div class="sum-row total" style="margin:10px 0 18px"><span>Total no Pix</span><span>${brl(pix(sub))}</span></div>
           <button class="btn btn-primary btn-block">Enviar pedido pelo WhatsApp</button>
         </div>
@@ -421,7 +422,7 @@
     garantia: ["Garantia", "Todos os produtos têm garantia contra defeito de fábrica. Entre em contato pelo WhatsApp em até 7 dias após o recebimento."],
     privacidade: ["Política de privacidade", "Usamos seus dados apenas para processar e entregar seu pedido. Não compartilhamos informações com terceiros."],
     "como-comprar": ["Como comprar", "Escolha o produto e as opções, adicione ao carrinho e finalize. Seu pedido chega no nosso WhatsApp para confirmação de frete e pagamento."],
-    envio: ["Formas de envio", "Entrega no mesmo dia em São Paulo e ABC para pedidos aprovados até 15h30. Demais regiões via transportadora."],
+    envio: ["Formas de envio", `Entregamos em qualquer lugar do Brasil em até ${STORE.deliveryDays} dias úteis após a confirmação do pagamento. Frete grátis em compras acima de ${brl(STORE.freeShippingFrom)}.`],
     pagamento: ["Pagamento", `Pix com ${Math.round(STORE.pixDiscount * 100)}% de desconto ou cartão de crédito em até ${STORE.maxInstallments}x sem juros.`],
     trocas: ["Trocas e devoluções", "Por questões de higiene, produtos abertos não podem ser trocados, exceto em caso de defeito de fábrica."],
     obrigado: ["Pedido enviado! 💜", "Recebemos seu pedido pelo WhatsApp. Em instantes nossa equipe confirma o frete e o pagamento."]
