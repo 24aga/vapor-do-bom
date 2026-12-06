@@ -431,3 +431,13 @@ pre.itens{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.
 .order-row:hover{border-color:rgba(213,26,240,.5)}
 @media (max-width:900px){.order-grid{grid-template-columns:1fr}.panel.chat{position:static;height:70vh}}
 @media (max-width:560px){.pix-box{grid-template-columns:1fr}.qr{width:min(260px,100%);margin:0 auto}.order-row{grid-template-columns:1fr auto}}
+
+/* ===== Vitrine: balão de compras ===== */
+.sp{position:fixed;left:16px;bottom:16px;z-index:55;display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;max-width:min(360px,calc(100vw - 100px));padding:10px 12px;border-radius:16px;background:rgba(28,17,48,.96);border:1px solid rgba(213,26,240,.4);box-shadow:0 14px 36px rgba(0,0,0,.45);font-size:13px;line-height:1.35;transform:translateY(20px);opacity:0;transition:all .35s}
+.sp.on{transform:none;opacity:1}
+.sp-img{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;overflow:hidden;font-size:22px}
+.sp-img img{width:90%;height:90%;object-fit:contain;mix-blend-mode:multiply}
+.sp a{color:#fff;font-weight:600}
+.sp small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.sp-x{align-self:start;width:24px;height:24px;border-radius:50%;color:var(--muted);font-size:18px;line-height:1}
+.sp-x:hover{color:#fff}

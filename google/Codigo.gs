@@ -11,8 +11,9 @@
 var ABAS = {
   pedidos: ['id', 'token', 'criado_em', 'status', 'nome', 'whatsapp', 'email', 'cep', 'endereco', 'numero', 'complemento',
     'bairro', 'cidade', 'uf', 'itens', 'itens_json', 'subtotal', 'total_pix', 'pagamento', 'frete', 'comprovante_id',
-    'rastreio', 'obs_cliente', 'atualizado_em', 'nao_lidas_loja'],
-  mensagens: ['pedido_id', 'criado_em', 'autor', 'texto', 'anexo_id']
+    'rastreio', 'obs_cliente', 'atualizado_em', 'nao_lidas_loja', 'mostrar_vitrine'],
+  mensagens: ['pedido_id', 'criado_em', 'autor', 'texto', 'anexo_id'],
+  vitrine: ['id', 'criado_em', 'nome', 'cidade', 'produto', 'origem', 'pedido_id']
 };
 var STATUS = {
   aguardando: 'Aguardando pagamento',
@@ -77,6 +78,7 @@ function rotear(acao, d) {
       case 'ver_pedido': return verPedido(d);
       case 'enviar_mensagem': return mensagemCliente(d);
       case 'enviar_comprovante': return comprovanteCliente(d);
+      case 'vitrine': return vitrinePublica();
       case 'ping': return { ok: true };
       default: return { ok: false, erro: 'Ação desconhecida.' };
     }
@@ -123,7 +125,7 @@ function criarPedido(d) {
   aba('pedidos').appendRow([id, token, agora, 'aguardando', limpo(c.nome, 120), limpo(c.whatsapp, 30), limpo(c.email, 120),
     limpo(c.cep, 12), limpo(c.endereco, 160), limpo(c.numero, 20), limpo(c.complemento, 80), limpo(c.bairro, 80),
     limpo(c.cidade, 80), limpo(c.uf, 2).toUpperCase(), linhas.join('\n'), JSON.stringify(itens).slice(0, 40000),
-    subtotal, totalPix, limpo(d.pagamento, 20) || 'Pix', limpo(d.frete, 40), '', '', limpo(d.obs, 500), agora, 0]);
+    subtotal, totalPix, limpo(d.pagamento, 20) || 'Pix', limpo(d.frete, 40), '', '', limpo(d.obs, 500), agora, 0, d.vitrine ? 'sim' : 'nao']);
   lock.releaseLock();
 
   avisarDono('Novo pedido #' + id + ' — R$ ' + totalPix.toFixed(2).replace('.', ','),
@@ -219,6 +221,7 @@ function painelStatus(id, status, rastreio) {
   sh.getRange(r.linha, col('pedidos', 'status')).setValue(status);
   if (rastreio !== undefined && rastreio !== null) sh.getRange(r.linha, col('pedidos', 'rastreio')).setValue(limpo(rastreio, 80));
   sh.getRange(r.linha, col('pedidos', 'atualizado_em')).setValue(new Date());
+  if (status === 'pago' && r.obj.mostrar_vitrine === 'sim') vitrineDoPedido(r.obj);
   var aviso = { pago: 'Pagamento confirmado! Já estamos separando o seu pedido.', enviado: 'Pedido enviado!' + (rastreio ? ' Código de rastreio: ' + rastreio : ''),
     entregue: 'Pedido entregue. Obrigado pela compra!', cancelado: 'Pedido cancelado.' }[status];
   if (aviso) aba('mensagens').appendRow([r.obj.id, new Date(), 'loja', aviso, '']);
@@ -234,6 +237,84 @@ function painelMensagem(id, texto) {
   return painelPedido(id);
 }
 
+/* ---------- vitrine de vendas (prova social com compras reais) ---------- */
+
+function primeiroNome(n) { var p = String(n || '').trim().split(/\s+/)[0] || ''; return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase(); }
+
+function vitrineDoPedido(o) {
+  var sh = aba('vitrine'), n = sh.getLastRow();
+  if (n > 1 && sh.getRange(2, 7, n - 1, 1).getValues().some(function (v) { return Number(v[0]) === Number(o.id); })) return;
+  var item = String(o.itens || '').split('\n')[0].replace(/^\d+x\s*/, '').replace(/\s+—\s+R\$.*$/, '').replace(/\s*\(.*\)\s*$/, '');
+  sh.appendRow([Utilities.getUuid().slice(0, 8), new Date(), primeiroNome(o.nome), limpo(o.cidade, 60) + (o.uf ? '/' + o.uf : ''), limpo(item, 120), 'site', o.id]);
+  CacheService.getScriptCache().remove('vitrine');
+}
+
+function vitrinePublica() {
+  var cache = CacheService.getScriptCache(), c = cache.get('vitrine');
+  if (c) return JSON.parse(c);
+  var sh = aba('vitrine'), n = sh.getLastRow(), lista = [];
+  if (n > 1) {
+    lista = sh.getRange(2, 1, n - 1, ABAS.vitrine.length).getValues()
+      .map(function (v) { return obj(ABAS.vitrine, v); })
+      .filter(function (o) { return o.nome && o.produto && o.criado_em instanceof Date && o.criado_em.getTime() <= Date.now(); })
+      .sort(function (a, b) { return b.criado_em - a.criado_em; });
+  }
+  var dia = Date.now() - 864e5;
+  var out = { ok: true, total24h: lista.filter(function (o) { return o.criado_em.getTime() > dia; }).length,
+    compras: lista.slice(0, 15).map(function (o) { return { nome: primeiroNome(o.nome), cidade: o.cidade, produto: o.produto, em: iso(o.criado_em) }; }) };
+  cache.put('vitrine', JSON.stringify(out), 120);
+  return out;
+}
+
+function painelVitrine() {
+  exigirDono();
+  var sh = aba('vitrine'), n = sh.getLastRow();
+  if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, ABAS.vitrine.length).getValues().map(function (v) {
+    var o = obj(ABAS.vitrine, v); o.criado_em = iso(o.criado_em); return o;
+  }).reverse();
+}
+
+function painelVitrineAdicionar(nome, cidade, produto, quando) {
+  exigirDono();
+  nome = limpo(nome, 60); cidade = limpo(cidade, 60); produto = limpo(produto, 120);
+  if (!nome || !cidade || !produto) throw new Error('Preencha nome, cidade e produto.');
+  var d = quando ? new Date(quando) : new Date();
+  if (isNaN(d.getTime()) || d.getTime() > Date.now() + 60000) d = new Date();
+  aba('vitrine').appendRow([Utilities.getUuid().slice(0, 8), d, primeiroNome(nome), cidade, produto, 'manual', '']);
+  CacheService.getScriptCache().remove('vitrine');
+  return painelVitrine();
+}
+
+/** Cola várias linhas: "Nome; Cidade/UF; Produto" (opcional: "; dd/mm/aaaa hh:mm"). */
+function painelVitrineImportar(texto) {
+  exigirDono();
+  var linhas = String(texto || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, 300), add = 0, erros = [];
+  var sh = aba('vitrine');
+  linhas.forEach(function (l, i) {
+    var p = l.split(/\s*[;\t|]\s*/);
+    if (p.length < 3 || !p[0] || !p[1] || !p[2]) { erros.push(i + 1); return; }
+    var d = new Date(), m = p[3] && /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}):(\d{2}))?$/.exec(p[3]);
+    if (m) d = new Date(Number(m[3].length === 2 ? '20' + m[3] : m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 12), Number(m[5] || 0));
+    if (isNaN(d.getTime()) || d.getTime() > Date.now()) d = new Date();
+    sh.appendRow([Utilities.getUuid().slice(0, 8), d, primeiroNome(limpo(p[0], 60)), limpo(p[1], 60), limpo(p[2], 120), 'manual', '']);
+    add++;
+  });
+  CacheService.getScriptCache().remove('vitrine');
+  return { adicionadas: add, erros: erros, lista: painelVitrine() };
+}
+
+function painelVitrineRemover(id) {
+  exigirDono();
+  var sh = aba('vitrine'), n = sh.getLastRow();
+  if (n > 1) {
+    var ids = sh.getRange(2, 1, n - 1, 1).getValues();
+    for (var i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === String(id)) { sh.deleteRow(i + 2); break; }
+  }
+  CacheService.getScriptCache().remove('vitrine');
+  return painelVitrine();
+}
+
 function painelUrlPlanilha() {
   exigirDono();
   return SpreadsheetApp.getActiveSpreadsheet().getUrl();
@@ -241,7 +322,20 @@ function painelUrlPlanilha() {
 
 /* ======================= utilidades ======================= */
 
-function aba(nome) { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(nome); }
+var _abasOk = {};
+function aba(nome) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(nome);
+  if (!sh) { sh = ss.insertSheet(nome); }
+  if (!_abasOk[nome]) {
+    var cab = ABAS[nome];
+    if (cab && sh.getLastColumn() < cab.length) {
+      sh.getRange(1, 1, 1, cab.length).setValues([cab]).setFontWeight('bold').setBackground('#8618DC').setFontColor('#ffffff');
+      sh.setFrozenRows(1);
+    }
+    _abasOk[nome] = true;
+  }
+  return sh;
+}
 function col(nome, campo) { return ABAS[nome].indexOf(campo) + 1; }
 function obj(cab, v) { var o = {}; cab.forEach(function (k, i) { o[k] = v[i]; }); return o; }
 function iso(d) { return d instanceof Date ? d.toISOString() : (d || ''); }

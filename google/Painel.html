@@ -144,6 +144,7 @@ button{cursor:pointer}
   <div class="brand"><i>💜</i><div>Vapor do Bom<small>Painel de pedidos</small></div></div>
   <span class="sp"></span>
   <span class="live"><b></b><span id="upd">conectando…</span></span>
+  <button class="ghost" id="vitBtn" title="Vitrine de vendas">🛒 Vitrine</button>
   <button class="ghost snd" id="snd" title="Som de aviso">🔔</button>
   <button class="ghost" id="sheet">Planilha</button>
 </header>
@@ -228,6 +229,38 @@ document.querySelectorAll('[data-go]').forEach(function (k) { k.onclick = functi
 $('#busca').addEventListener('input', desenharLista);
 $('#sheet').onclick = function () { run('painelUrlPlanilha', [], function (u) { window.open(u, '_blank'); }); };
 $('#snd').onclick = function () { som = !som; this.classList.toggle('off', !som); toast(som ? 'Som de aviso ligado' : 'Som de aviso desligado'); if (som) bip(); };
+
+/* ---------- vitrine de vendas ---------- */
+$('#vitBtn').onclick = function () { atual = null; desenharLista(); document.body.classList.add('open'); vitrine(); };
+function vitrine(lista) {
+  if (!lista) { $('#right').innerHTML = '<div class="det" style="grid-template-columns:1fr"><div class="skel" style="height:300px"></div></div>'; return run('painelVitrine', [], vitrine); }
+  $('#right').innerHTML = '<div class="det" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div>' +
+    '<section class="card"><button class="b back" id="voltar" style="margin-bottom:12px">← Pedidos</button><div class="h"><h2>Vitrine de vendas</h2></div>' +
+    '<p class="sub">Aparece no site como "Fulano, de Cidade/UF, comprou Produto". Coloque só <b>compras reais</b> (WhatsApp, Instagram, loja), com o ok do cliente. Pedidos do site entram sozinhos quando você confirma o pagamento e o cliente autorizou.</p></section>' +
+    '<section class="card"><p class="ttl">Adicionar uma venda</p><div style="display:grid;gap:8px">' +
+      '<input class="in" id="vNome" placeholder="Nome do cliente (aparece só o primeiro nome)"><input class="in" id="vCid" placeholder="Cidade/UF — ex.: Campinas/SP">' +
+      '<input class="in" id="vProd" placeholder="Produto — ex.: Ignite V80 Grape Ice"><input class="in" id="vQuando" type="datetime-local" title="Quando comprou (opcional)">' +
+      '<button class="b pri" id="vAdd">Adicionar à vitrine</button></div></section>' +
+    '<section class="card"><p class="ttl">Adicionar várias de uma vez</p><p class="sub" style="margin-bottom:8px">Uma por linha: <b>Nome; Cidade/UF; Produto</b> (e, se quiser, <b>; 05/12/2026 14:30</b>)</p>' +
+      '<textarea class="in" id="vLote" style="height:150px;padding:10px" placeholder="Carlos Silva; Recife/PE; Ignite V80 Ultra Slim&#10;Ana; Campinas/SP; Elf Bar TE30K; 05/12/2026 18:20"></textarea>' +
+      '<button class="b pri" id="vImp" style="margin-top:8px">Importar lista</button></section></div>' +
+    '<section class="card"><p class="ttl">Na vitrine (' + lista.length + ')</p><div id="vLista">' + (lista.length ? lista.map(function (o) {
+      return '<div class="it" style="grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--line)"><div><b>' + esc(o.nome) + ' · ' + esc(o.cidade) + '</b><small>' + esc(o.produto) + ' · ' + dt(o.criado_em) + ' · ' + (o.origem === 'site' ? 'pedido #' + esc(o.pedido_id) : 'adicionada por você') + '</small></div><button class="b bad" data-vdel="' + esc(o.id) + '">Remover</button></div>';
+    }).join('') : '<p class="sub">Ninguém ainda.</p>') + '</div></section></div>';
+}
+$('#right').addEventListener('click', function (e) {
+  if (e.target.closest('#vAdd')) {
+    var n = $('#vNome').value, c = $('#vCid').value, p = $('#vProd').value, q = $('#vQuando').value;
+    if (!n.trim() || !c.trim() || !p.trim()) return toast('Preencha nome, cidade e produto.');
+    e.target.disabled = true; run('painelVitrineAdicionar', [n, c, p, q], function (l) { toast('Adicionada à vitrine.'); vitrine(l); }, function () { e.target.disabled = false; });
+  }
+  if (e.target.closest('#vImp')) {
+    var t = $('#vLote').value; if (!t.trim()) return toast('Cole a lista primeiro.');
+    e.target.disabled = true; run('painelVitrineImportar', [t], function (r) { toast(r.adicionadas + ' adicionadas' + (r.erros.length ? ' · linhas com erro: ' + r.erros.join(', ') : '')); vitrine(r.lista); }, function () { e.target.disabled = false; });
+  }
+  var d = e.target.closest('[data-vdel]');
+  if (d && confirm('Remover da vitrine?')) run('painelVitrineRemover', [d.dataset.vdel], vitrine);
+});
 
 /* ---------- pedido ---------- */
 function abrir(id) {

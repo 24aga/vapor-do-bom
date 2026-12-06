@@ -459,6 +459,7 @@
             <input type="text" name="site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
           </div>
           <label class="fopt" style="margin-top:18px"><input id="f-idade" type="checkbox" required> Declaro ter 18 anos ou mais.</label>
+          <label class="fopt"><input id="f-vit" name="vitrine" type="checkbox"> Pode mostrar no site meu primeiro nome e cidade ("Fulano, de Cidade, comprou…").</label>
         </div>
         <div class="panel"><h2>Resumo</h2>
           ${lines.map(l => `<div class="sum-row" style="margin-bottom:10px;gap:12px"><span>${l.qty}x ${esc(l.name)}${l.variant ? `<br><small style="color:var(--muted)">${esc(l.variant)}</small>` : ""}</span><span style="white-space:nowrap">${brl(l.price * l.qty)}</span></div>`).join("")}
@@ -500,7 +501,7 @@
       const cliente = { nome: d.nome, whatsapp: d.whatsapp, email: d.email, cep: d.cep, endereco: d.endereco, numero: d.numero, complemento: d.complemento, bairro: d.bairro, cidade: d.cidade, uf: d.uf.toUpperCase() };
       ls.set("vdb_cliente", JSON.stringify(cliente));
       try {
-        const r = await api("criar_pedido", { cliente, site: d.site, obs: d.obs, pagamento: "Pix", frete, subtotal: sub, total_pix: total,
+        const r = await api("criar_pedido", { cliente, site: d.site, obs: d.obs, vitrine: !!d.vitrine, pagamento: "Pix", frete, subtotal: sub, total_pix: total,
           itens: lines.map(l => ({ id: l.id, nome: l.name, opcao: l.variant, qtd: l.qty, preco: l.price, img: l.img || "" })) });
         if (!r.ok) throw new Error(r.erro || "Não foi possível criar o pedido.");
         myOrders.add({ id: r.id, token: r.token, total, em: new Date().toISOString() });
@@ -675,7 +676,29 @@
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  shell(); renderCart();
+  /* ---------- Vitrine: compras reais recentes (prova social) ---------- */
+  function socialProof() {
+    if (!STORE.api || DEMO) return;
+    let data = null, i = 0, timer = null;
+    try { if (ls.get("vdb_sp_off") === String(new Date().toDateString())) return; } catch {}
+    const ago = iso => { const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000)); return m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} dia${m >= 2880 ? "s" : ""}`; };
+    const box = document.createElement("div"); box.className = "sp"; box.setAttribute("role", "status"); box.hidden = true; document.body.appendChild(box);
+    const show = () => {
+      if (!data || !data.compras.length || /^#\/(checkout|pedido)/.test(location.hash) || document.hidden) return;
+      const c = data.compras[i++ % data.compras.length];
+      const prod = PRODUCTS.find(p => norm(p.name).includes(norm(c.produto)) || norm(c.produto).includes(norm(p.name).slice(0, 18)));
+      box.innerHTML = `<span class="sp-img ph">${prod && prod.img[0] ? `<img src="${esc(prod.img[0])}" alt="">` : "🛒"}</span>
+        <div><b>${esc(c.nome)}</b>${c.cidade ? `, de ${esc(c.cidade)},` : ""} comprou<br><a href="${prod ? "#/produto/" + prod.slug : "#/busca?q=" + encodeURIComponent(c.produto)}">${esc(c.produto)}</a>
+        <small>${ago(c.em)}${data.total24h >= 3 ? ` · 🔥 ${data.total24h} compras nas últimas 24h` : ""}</small></div>
+        <button class="sp-x" aria-label="Fechar">×</button>`;
+      box.hidden = false; requestAnimationFrame(() => box.classList.add("on"));
+      setTimeout(() => { box.classList.remove("on"); setTimeout(() => { box.hidden = true; }, 400); }, 6500);
+    };
+    box.addEventListener("click", e => { if (e.target.closest(".sp-x")) { box.remove(); clearInterval(timer); ls.set("vdb_sp_off", new Date().toDateString()); } });
+    api("vitrine").then(r => { if (r && r.ok && r.compras.length) { data = r; setTimeout(show, 9000); timer = setInterval(show, 28000); } }).catch(() => {});
+  }
+
+  shell(); renderCart(); socialProof();
   window.addEventListener("hashchange", route);
   route();
 })();
