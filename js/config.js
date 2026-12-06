@@ -8,10 +8,10 @@ const STORE = {
   whatsapp: "",                        // vazio = sem botões de WhatsApp (o atendimento é pelo chat do pedido)
 
   /* PEDIDOS: endereço do servidor no Google (Apps Script). Veja google/COMO-INSTALAR.md */
-  api: "",
+  api: "https://script.google.com/macros/s/AKfycbxvcr7gYAE9kFEVUJ2vniDrAdJwpzWzTjT_W-1fRoUgguwjFObFSrXu7fn58po1qTU/exec",
   /* PIX que recebe os pagamentos (aparece no QR Code do pedido) */
   pix: {
-    chave: "",                         // CPF, CNPJ, e-mail, telefone (+55...) ou chave aleatória
+    chave: "+5566999527677",                         // CPF, CNPJ, e-mail, telefone (+55...) ou chave aleatória
     nome: "VAPOR DO BOM",              // nome do recebedor (até 25 letras, sem acento)
     cidade: "SAO PAULO"                // cidade do recebedor (até 15 letras, sem acento)
   },
