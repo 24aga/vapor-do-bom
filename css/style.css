@@ -399,3 +399,35 @@ svg.art{height:auto;stroke:none;overflow:visible}
 @media (max-width:900px){.hero-feat{order:-1;padding:22px 20px 0}.hero-copy{padding-top:22px}}
 .price .pix{font-size:14px}
 .pix-off{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:rgba(78,240,192,.14);border:1px solid rgba(78,240,192,.4);font-size:11px;font-weight:700;vertical-align:1px}
+
+/* ===== Pedido: Pix, comprovante e chat ===== */
+.hint{font-size:12.5px;color:var(--muted)}
+.form-err{color:#ff8fa8;font-size:13.5px;margin-bottom:10px}
+.steps{list-style:none;display:flex;gap:6px;margin:0 0 22px;padding:0;flex-wrap:wrap;counter-reset:st}
+.steps li{flex:1;min-width:120px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--muted);counter-increment:st}
+.steps li::before{content:counter(st);display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--card2);margin-right:8px;font-weight:700;font-size:11px}
+.steps li.on{color:#fff;border-color:rgba(213,26,240,.5)}
+.steps li.on::before{background:var(--grad)}
+.order-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start;margin-bottom:64px}
+.pix-box{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start}
+.qr{width:220px;aspect-ratio:1;border-radius:16px;background:#fff;color:#333;display:grid;place-items:center;padding:8px;font-size:13px;text-align:center}
+.qr svg{width:100%;height:100%}
+.pix-val{font-size:28px;font-weight:800;color:#4ef0c0;margin-bottom:6px}
+#pixCode{width:100%;margin:12px 0 8px;padding:10px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);font-family:ui-monospace,Menlo,monospace;font-size:12px;resize:none;word-break:break-all}
+.drop{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:22px;border:1.5px dashed rgba(213,26,240,.5);border-radius:16px;cursor:pointer;background:rgba(134,24,220,.06);transition:background .2s}
+.drop:hover{background:rgba(134,24,220,.14)}
+pre.itens{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.7;background:var(--bg2);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.panel.chat{display:flex;flex-direction:column;height:min(640px,78vh);position:sticky;top:150px}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 12px}
+.msgs .m{max-width:85%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.msgs .m.cliente{background:var(--roxo);align-self:flex-end;border-bottom-right-radius:4px}
+.msgs .m.loja{background:var(--card2);align-self:flex-start;border-bottom-left-radius:4px}
+.msgs .m small{display:block;opacity:.7;font-size:11px;margin-top:3px}
+.send{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.send textarea{flex:1;border-radius:12px;border:1px solid var(--line2);background:var(--bg2);padding:11px 12px;resize:none;min-height:46px;max-height:120px;outline:0}
+.send textarea:focus{border-color:var(--magenta)}
+.orders{display:grid;gap:12px;margin-bottom:64px}
+.order-row{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;transition:border-color .2s}
+.order-row:hover{border-color:rgba(213,26,240,.5)}
+@media (max-width:900px){.order-grid{grid-template-columns:1fr}.panel.chat{position:static;height:70vh}}
+@media (max-width:560px){.pix-box{grid-template-columns:1fr}.qr{width:min(260px,100%);margin:0 auto}.order-row{grid-template-columns:1fr auto}}

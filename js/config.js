@@ -5,7 +5,17 @@
    ========================================================= */
 const STORE = {
   name: "Vapor do Bom",
-  whatsapp: "5511994328433",           // WhatsApp com DDI+DDD, só números
+  whatsapp: "",                        // vazio = sem botões de WhatsApp (o atendimento é pelo chat do pedido)
+
+  /* PEDIDOS: endereço do servidor no Google (Apps Script). Veja google/COMO-INSTALAR.md */
+  api: "",
+  /* PIX que recebe os pagamentos (aparece no QR Code do pedido) */
+  pix: {
+    chave: "",                         // CPF, CNPJ, e-mail, telefone (+55...) ou chave aleatória
+    nome: "VAPOR DO BOM",              // nome do recebedor (até 25 letras, sem acento)
+    cidade: "SAO PAULO"                // cidade do recebedor (até 15 letras, sem acento)
+  },
+  cartao: false,                       // false = não mostra parcelas no cartão (pagamento só no Pix)
   email: "contato@vapordobom.com.br",
   city: "Brasil",
   deliveryDays: 10,                    // prazo de entrega em dias úteis (todo o Brasil)

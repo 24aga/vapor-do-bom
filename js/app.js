@@ -116,9 +116,15 @@
       return `<div class="nav-item"><a class="nav-link" href="#/categoria/${c.slug}">${esc(prettyCat(c.name))}${kids.length ? ' <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>' : ""}</a>
         ${kids.length ? `<div class="dropdown">${kids.map(k => `<a href="#/categoria/${k.slug}">${esc(k.name)}</a>`).join("")}<a href="#/categoria/${c.slug}"><b>Ver todos</b></a></div>` : ""}</div>`;
     }).join("") + `<div class="nav-item"><a class="nav-link hot" href="#/ofertas">Ofertas</a></div>`;
-    const wa = waLink("Olá! Vim pelo site Vapor do Bom.");
-    ["#waFloat", "#waHeader", "#footWa"].forEach(s => $(s).href = wa);
-    $("#footWa").textContent = "WhatsApp: " + STORE.whatsapp.replace(/^55(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
+    if (STORE.whatsapp) {
+      const wa = waLink("Olá! Vim pelo site Vapor do Bom.");
+      ["#waFloat", "#waHeader", "#footWa"].forEach(s => $(s).href = wa);
+      $("#footWa").textContent = "WhatsApp: " + STORE.whatsapp.replace(/^55(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
+    } else {
+      $("#waFloat").remove();
+      const h = $("#waHeader"); h.href = "#/pedidos"; h.removeAttribute("target"); h.setAttribute("aria-label", "Meus pedidos"); h.title = "Meus pedidos"; h.classList.remove("hide-sm");
+      const fw = $("#footWa"); fw.href = "#/pedidos"; fw.removeAttribute("target"); fw.textContent = "Meus pedidos e chat";
+    }
     $("#footMail").textContent = STORE.email; $("#footMail").href = "mailto:" + STORE.email;
     $("#footHours").textContent = STORE.hours;
     $("#footCopy").textContent = `© ${new Date().getFullYear()} ${STORE.name}. Entregamos em todo o Brasil.`;
@@ -142,7 +148,7 @@
         ${puffs ? `<div class="card-meta"><span class="tag">${esc(puffs)}</span></div>` : ""}
         ${p.reviews ? `<div class="stars"><i>★</i>${p.rating.toFixed(1).replace(".", ",")} <span>(${p.reviews})</span></div>` : ""}
         <div class="price">${p.old ? `<s>${brl(p.old)}</s>` : ""}<strong>${range ? "<small>a partir de</small> " : ""}${brl(p.price)}</strong>
-          <div class="pix">${brl(pix(p.price))} no Pix${PIXPROMO ? ` <span class="pix-off">-${Math.round(STORE.pixDiscount * 100)}%</span>` : ""}</div><div class="inst">ou ${n}x de ${brl(p.price / n)} sem juros</div></div>
+          <div class="pix">${brl(pix(p.price))} no Pix${PIXPROMO ? ` <span class="pix-off">-${Math.round(STORE.pixDiscount * 100)}%</span>` : ""}</div>${STORE.cartao ? `<div class="inst">ou ${n}x de ${brl(p.price / n)} sem juros</div>` : ""}</div>
         <a class="btn btn-primary" href="#/produto/${p.slug}">${p.opts.length ? "Ver opções" : "Comprar"}</a>
       </div></article>`;
   }
@@ -174,7 +180,7 @@
           <h1>${OFF > 0 ? `${offLabel}<br>em <span>toda a loja.</span>` : PIXPROMO ? `${Math.round(STORE.pixDiscount * 100)}% OFF<br>pagando no <span>Pix.</span>` : `Mais sabor,<br>mais puffs, <span>do bom.</span>`}</h1>
           <p>${OFF > 0 ? `Todos os pods, juices e acessórios com ${offLabel}, e ainda mais ${Math.round(STORE.pixDiscount * 100)}% no Pix.` : PIXPROMO ? `${Math.round(STORE.pixDiscount * 100)}% de desconto em todos os produtos pagando no Pix. Entrega em até ${STORE.deliveryDays} dias úteis para todo o Brasil e frete grátis acima de ${brl(STORE.freeShippingFrom)}.` : "Pods descartáveis, recarregáveis, juices e acessórios das melhores marcas, com envio rápido e atendimento de verdade."}</p>
           <div class="hero-ctas">${feat.length ? `<a class="btn btn-primary" href="#/busca?q=${encodeURIComponent(FEATURED[0])}">Comprar ${esc(featName)}</a>` : `<a class="btn btn-primary" href="#/categoria/pod-descartavel">Comprar pods descartáveis</a>`}<a class="btn btn-ghost" href="#/ofertas">Ver ofertas</a></div>
-          <div class="hero-stats"><div><b>${PRODUCTS.length}+</b>produtos</div><div><b>${OFF > 0 ? offLabel : STORE.maxInstallments + "x"}</b>${OFF > 0 ? "em tudo" : "sem juros"}</div><div><b>${Math.round(STORE.pixDiscount * 100)}% off</b>no Pix</div></div>
+          <div class="hero-stats"><div><b>${PRODUCTS.length}+</b>produtos</div><div><b>${OFF > 0 ? offLabel : STORE.cartao ? STORE.maxInstallments + "x" : STORE.deliveryDays + " dias"}</b>${OFF > 0 ? "em tudo" : STORE.cartao ? "sem juros" : "úteis p/ entrega"}</div><div><b>${Math.round(STORE.pixDiscount * 100)}% off</b>no Pix</div></div>
         </div>
         ${feat.length ? `<div class="hero-feat">${feat.slice(0, 4).map(p => `<a class="hf" href="#/produto/${p.slug}"><span class="hf-img ph">${photo(p.img[0], p.name, true)}<em>Destaque</em></span><b>${esc(p.name)}</b><span class="hf-price">${brl(p.price)} <small>${brl(pix(p.price))} no Pix</small></span></a>`).join("")}</div>`
           : `<div class="hero-art"><div class="pods">${podArt("#00B9F5", "#8618DC", "35K")}${podArt("#8618DC", "#D51AF0", "40K")}${podArt("#FFD600", "#FF7900", "20K")}</div></div>`}
@@ -183,9 +189,9 @@
       <div class="container">
         <div class="perks">
           <div class="perk"><i>${ICON.truck}</i><div><b>Entrega para todo o Brasil</b><span>Em até ${STORE.deliveryDays} dias úteis, frete grátis acima de ${brl(STORE.freeShippingFrom)}</span></div></div>
-          <div class="perk"><i>${ICON.pix}</i><div><b>${Math.round(STORE.pixDiscount * 100)}% off no Pix</b><span>ou ${STORE.maxInstallments}x sem juros no cartão</span></div></div>
+          <div class="perk"><i>${ICON.pix}</i><div><b>${Math.round(STORE.pixDiscount * 100)}% off no Pix</b><span>${STORE.cartao ? `ou ${STORE.maxInstallments}x sem juros no cartão` : "QR Code na hora: pague e envie o comprovante"}</span></div></div>
           <div class="perk"><i>${ICON.shield}</i><div><b>Produtos originais</b><span>Garantia contra defeito de fábrica</span></div></div>
-          <div class="perk"><i>${ICON.chat}</i><div><b>Atendimento humano</b><span>Tire dúvidas pelo WhatsApp</span></div></div>
+          <div class="perk"><i>${ICON.chat}</i><div><b>Atendimento humano</b><span>Chat direto no seu pedido</span></div></div>
         </div>
 
         <section class="section"><div class="section-head"><div><h2>Categorias</h2><p>Encontre o que combina com você</p></div></div>
@@ -331,7 +337,7 @@
             <div class="qty"><button id="qm" aria-label="Diminuir">−</button><span id="qv">1</span><button id="qp" aria-label="Aumentar">+</button></div>
             <button class="btn btn-primary" id="addCart">Adicionar ao carrinho</button>
           </div>
-          <a class="btn btn-ghost btn-block" style="margin-top:10px" id="buyWa" target="_blank" rel="noopener">Comprar pelo WhatsApp</a>
+          ${STORE.whatsapp ? `<a class="btn btn-ghost btn-block" style="margin-top:10px" id="buyWa" target="_blank" rel="noopener">Comprar pelo WhatsApp</a>` : ""}
           <p class="notice">⚠ Venda proibida para menores de 18 anos. Este produto contém nicotina, substância que causa dependência.</p>
         </div>
       </div>
@@ -346,13 +352,13 @@
       const v = current(), price = v ? v.p : p.price, old = v ? v.r : p.old, n = installments(price);
       const range = !v && p.max > p.price + 0.001;
       $("#priceBox").innerHTML = `${old ? `<s>${brl(old)}</s>` : ""}<strong>${range ? "<small>a partir de</small> " : ""}${brl(price)}</strong>
-        <div class="pix">${brl(pix(price))} à vista no Pix (${Math.round(STORE.pixDiscount * 100)}% off)</div><div class="inst">ou em até ${n}x de ${brl(price / n)} sem juros</div>`;
+        <div class="pix">${brl(pix(price))} à vista no Pix (${Math.round(STORE.pixDiscount * 100)}% off)</div>${STORE.cartao ? `<div class="inst">ou em até ${n}x de ${brl(price / n)} sem juros</div>` : ""}`;
       const soldOut = !p.stock || (p.vars.length && !live.length);
       const ready = !!v && !soldOut;
       const btn = $("#addCart");
       btn.disabled = !ready;
       btn.textContent = soldOut ? "Esgotado" : ready ? "Adicionar ao carrinho" : "Selecione as opções";
-      $("#buyWa").href = waLink(`Olá! Quero comprar: ${qty}x ${p.name}${p.opts.length ? ` (${variantText()})` : ""}`);
+      if ($("#buyWa")) $("#buyWa").href = waLink(`Olá! Quero comprar: ${qty}x ${p.name}${p.opts.length ? ` (${variantText()})` : ""}`);
       if (v && v.i) setImg(v.i);
     }
     function setImg(src) { $("#mainImg").innerHTML = photo(src, p.name, true); }
@@ -372,63 +378,261 @@
     };
   }
 
-  /* ---------- Checkout (pedido enviado pelo WhatsApp) ---------- */
+  /* ---------- Servidor de pedidos (Google Apps Script) ---------- */
+  const DEMO = !STORE.api && ls.get("vdb_demo") === "1";
+  const ORDERS_ON = !!STORE.api || DEMO;
+  async function api(acao, dados = {}) {
+    if (DEMO) return demoApi(acao, dados);
+    const r = await fetch(STORE.api, { method: "POST", body: JSON.stringify({ acao, ...dados }) });
+    if (!r.ok) throw new Error("Falha de conexão (" + r.status + ")");
+    return r.json();
+  }
+  /* Modo demonstração (só para testar o site antes de ligar o Google). Ative com localStorage vdb_demo=1. */
+  function demoApi(acao, d) {
+    const db = JSON.parse(ls.get("vdb_demo_db") || '{"seq":1001,"ped":{}}'), save = () => ls.set("vdb_demo_db", JSON.stringify(db));
+    const pub = o => ({ ...o, status_rotulo: { aguardando: "Aguardando pagamento", comprovante: "Comprovante enviado", pago: "Pagamento confirmado", enviado: "Enviado" }[o.status] || o.status });
+    if (acao === "criar_pedido") {
+      const id = db.seq++, token = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      db.ped[id] = { id, token, status: "aguardando", criado_em: new Date().toISOString(), nome: d.cliente.nome, cidade: d.cliente.cidade, uf: d.cliente.uf,
+        itens: d.itens.map(i => `${i.qtd}x ${i.nome}${i.opcao ? ` (${i.opcao})` : ""}`).join("\n"), subtotal: d.subtotal, total_pix: d.total_pix, msgs: [], tem_comprovante: false, rastreio: "" };
+      save(); return { ok: true, id, token };
+    }
+    const o = db.ped[d.id]; if (!o || o.token !== d.token) return { ok: false, erro: "Pedido não encontrado." };
+    if (acao === "enviar_mensagem") { o.msgs.push({ em: new Date().toISOString(), autor: "cliente", texto: d.texto, anexo: false }); }
+    if (acao === "enviar_comprovante") { o.tem_comprovante = true; o.status = "comprovante"; o.msgs.push({ em: new Date().toISOString(), autor: "cliente", texto: "Comprovante de pagamento enviado.", anexo: true }); }
+    save(); return { ok: true, pedido: pub(o), mensagens: o.msgs };
+  }
+  const myOrders = { all: () => { try { return JSON.parse(ls.get("vdb_pedidos") || "[]"); } catch { return []; } },
+    add(o) { const l = this.all().filter(x => x.id !== o.id); l.unshift(o); ls.set("vdb_pedidos", JSON.stringify(l.slice(0, 30))); } };
+
+  /* ---------- Pix (QR Code e copia e cola, padrão do Banco Central) ---------- */
+  const ascii = (s, max) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 ]/g, "").toUpperCase().trim().slice(0, max);
+  function crc16(str) {
+    let crc = 0xFFFF;
+    for (let i = 0; i < str.length; i++) {
+      crc ^= str.charCodeAt(i) << 8;
+      for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+    }
+    return crc.toString(16).toUpperCase().padStart(4, "0");
+  }
+  function pixPayload(valor, txid) {
+    const f = (id, v) => id + String(v.length).padStart(2, "0") + v;
+    const key = String(STORE.pix.chave || "").trim();
+    const mai = f("00", "br.gov.bcb.pix") + f("01", key);
+    const p = f("00", "01") + f("26", mai) + f("52", "0000") + f("53", "986") + f("54", valor.toFixed(2)) + f("58", "BR") +
+      f("59", ascii(STORE.pix.nome, 25) || "LOJA") + f("60", ascii(STORE.pix.cidade, 15) || "BRASIL") + f("62", f("05", ascii(txid, 25).replace(/ /g, "") || "***")) + "6304";
+    return p + crc16(p);
+  }
+  let qrLib = null;
+  function loadQR() {
+    return qrLib || (qrLib = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
+  }
+
+  /* ---------- Checkout: dados de entrega e criação do pedido ---------- */
   function checkout() {
     const lines = cart.items;
     if (!lines.length) { app.innerHTML = `<div class="container static" style="text-align:center;padding-top:60px"><h1>Seu carrinho está vazio</h1><p>Adicione produtos para finalizar o pedido.</p><br><a class="btn btn-primary" href="#/categoria/pod-descartavel">Ver produtos</a></div>`; return; }
-    const sub = cart.subtotal;
+    const sub = cart.subtotal, total = pix(sub), frete = sub >= STORE.freeShippingFrom ? "Grátis" : "A combinar";
+    const saved = (() => { try { return JSON.parse(ls.get("vdb_cliente") || "{}"); } catch { return {}; } })();
+    const v = k => esc(saved[k] || "");
     app.innerHTML = `<div class="container">
       <nav class="crumb"><a href="#/">Início</a>›<span>Finalizar pedido</span></nav>
-      <h1 class="page-title">Finalizar pedido</h1><p class="page-sub">Preencha seus dados e envie o pedido. Confirmamos disponibilidade, frete e pagamento pelo WhatsApp.</p>
-      <form class="checkout" id="ckForm">
+      <h1 class="page-title">Finalizar pedido</h1><p class="page-sub">Preencha o endereço de entrega. Na próxima tela aparece o Pix com o valor certo e o chat do seu pedido para enviar o comprovante.</p>
+      ${DEMO ? `<p class="notice" style="margin-bottom:16px">Modo demonstração: este pedido fica só neste navegador e não chega à loja.</p>` : ""}
+      <form class="checkout" id="ckForm" novalidate>
         <div class="panel"><h2>Seus dados</h2>
           <div class="form-grid">
-            <label class="field full">Nome completo<input name="nome" required autocomplete="name"></label>
-            <label class="field">WhatsApp<input name="tel" required inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"></label>
-            <label class="field">CEP<input name="cep" required inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"></label>
-            <label class="field full">Endereço<input name="end" required autocomplete="street-address" placeholder="Rua, número, complemento"></label>
-            <label class="field">Bairro<input name="bairro" required></label>
-            <label class="field">Cidade/UF<input name="cidade" required autocomplete="address-level2"></label>
+            <label class="field full">Nome completo<input id="f-nome" name="nome" required autocomplete="name" maxlength="120" value="${v("nome")}"></label>
+            <label class="field">WhatsApp / celular<input id="f-whatsapp" name="whatsapp" required inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000" maxlength="20" value="${v("whatsapp")}"></label>
+            <label class="field">E-mail (opcional)<input id="f-email" name="email" type="email" autocomplete="email" maxlength="120" value="${v("email")}"></label>
           </div>
-          <h2 style="margin-top:24px">Pagamento</h2>
-          <div class="pay-opts">
-            <label class="pay-opt"><input type="radio" name="pag" value="Pix" checked> Pix <small>${brl(pix(sub))}</small></label>
-            <label class="pay-opt"><input type="radio" name="pag" value="Cartão de crédito"> Cartão de crédito <small style="color:var(--muted)">até ${installments(sub)}x sem juros</small></label>
+          <h2 style="margin-top:24px">Endereço de entrega</h2>
+          <div class="form-grid">
+            <label class="field">CEP<input id="f-cep" name="cep" required inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" value="${v("cep")}"><small id="cepMsg" class="hint"></small></label>
+            <label class="field">Número<input id="f-numero" name="numero" required maxlength="20" value="${v("numero")}"></label>
+            <label class="field full">Rua / avenida<input id="f-endereco" name="endereco" required autocomplete="address-line1" maxlength="160" value="${v("endereco")}"></label>
+            <label class="field full">Complemento (opcional)<input id="f-complemento" name="complemento" maxlength="80" placeholder="Apto, bloco, referência" value="${v("complemento")}"></label>
+            <label class="field">Bairro<input id="f-bairro" name="bairro" required maxlength="80" value="${v("bairro")}"></label>
+            <label class="field">Cidade<input id="f-cidade" name="cidade" required autocomplete="address-level2" maxlength="80" value="${v("cidade")}"></label>
+            <label class="field">UF<input id="f-uf" name="uf" required maxlength="2" autocomplete="address-level1" style="text-transform:uppercase" value="${v("uf")}"></label>
+            <label class="field full">Observação (opcional)<input id="f-obs" name="obs" maxlength="300" placeholder="Algum recado para a loja?"></label>
+            <input type="text" name="site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
           </div>
-          <label class="fopt" style="margin-top:18px"><input type="checkbox" required> Declaro ter 18 anos ou mais.</label>
+          <label class="fopt" style="margin-top:18px"><input id="f-idade" type="checkbox" required> Declaro ter 18 anos ou mais.</label>
         </div>
         <div class="panel"><h2>Resumo</h2>
           ${lines.map(l => `<div class="sum-row" style="margin-bottom:10px;gap:12px"><span>${l.qty}x ${esc(l.name)}${l.variant ? `<br><small style="color:var(--muted)">${esc(l.variant)}</small>` : ""}</span><span style="white-space:nowrap">${brl(l.price * l.qty)}</span></div>`).join("")}
           <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
           <div class="sum-row"><span>Subtotal</span><span>${brl(sub)}</span></div>
-          <div class="sum-row"><span>Frete</span><span>${sub >= STORE.freeShippingFrom ? "Grátis" : "A calcular"}</span></div>
+          <div class="sum-row"><span>Desconto Pix (${Math.round(STORE.pixDiscount * 100)}%)</span><span>− ${brl(sub - total)}</span></div>
+          <div class="sum-row"><span>Frete</span><span>${frete}</span></div>
           <div class="sum-row"><span>Prazo</span><span>até ${STORE.deliveryDays} dias úteis</span></div>
-          <div class="sum-row total" style="margin:10px 0 18px"><span>Total no Pix</span><span>${brl(pix(sub))}</span></div>
-          <button class="btn btn-primary btn-block">Enviar pedido pelo WhatsApp</button>
+          <div class="sum-row total" style="margin:10px 0 18px"><span>Total no Pix</span><span>${brl(total)}</span></div>
+          <p id="ckErr" class="form-err" role="alert" hidden></p>
+          <button class="btn btn-primary btn-block" id="ckBtn" ${ORDERS_ON ? "" : "disabled"}>${ORDERS_ON ? "Fazer pedido e pagar no Pix" : "Pedidos indisponíveis no momento"}</button>
+          <p class="hint" style="margin-top:10px">Pagamento por Pix. Depois de pagar, você envia o comprovante no chat do pedido.</p>
         </div>
       </form></div>`;
-    $("#ckForm").onsubmit = e => {
-      e.preventDefault();
-      const d = Object.fromEntries(new FormData(e.target));
-      const msg = [`*Novo pedido — ${STORE.name}*`, "", ...lines.map(l => `• ${l.qty}x ${l.name}${l.variant ? ` (${l.variant})` : ""} — ${brl(l.price * l.qty)}`), "",
-        `Subtotal: ${brl(sub)}`, `Pagamento: ${d.pag}${d.pag === "Pix" ? ` (${brl(pix(sub))})` : ""}`, "",
-        `Nome: ${d.nome}`, `WhatsApp: ${d.tel}`, `Endereço: ${d.end} — ${d.bairro}, ${d.cidade} — CEP ${d.cep}`].join("\n");
-      const a = document.createElement("a"); a.href = waLink(msg); a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
-      cart.clear(); toast("Pedido enviado! Continue no WhatsApp.");
-      location.hash = "#/pagina/obrigado";
+
+    const cep = $("#f-cep");
+    cep.oninput = async () => {
+      const d = cep.value.replace(/\D/g, "").slice(0, 8); cep.value = d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d;
+      if (d.length !== 8) return;
+      $("#cepMsg").textContent = "Buscando endereço…";
+      try {
+        const r = await (await fetch(`https://viacep.com.br/ws/${d}/json/`)).json();
+        if (r.erro) { $("#cepMsg").textContent = "CEP não encontrado. Preencha o endereço."; return; }
+        if (r.logradouro) $("#f-endereco").value = r.logradouro;
+        if (r.bairro) $("#f-bairro").value = r.bairro;
+        $("#f-cidade").value = r.localidade || ""; $("#f-uf").value = r.uf || "";
+        $("#cepMsg").textContent = ""; $("#f-numero").focus();
+      } catch { $("#cepMsg").textContent = "Não deu para buscar o CEP. Preencha o endereço."; }
     };
+
+    $("#ckForm").onsubmit = async e => {
+      e.preventDefault();
+      const err = $("#ckErr"), btn = $("#ckBtn"), form = e.target;
+      const d = Object.fromEntries(new FormData(form));
+      const falta = [...form.querySelectorAll("[required]")].find(i => i.type === "checkbox" ? !i.checked : !String(i.value).trim());
+      if (falta) { err.textContent = falta.type === "checkbox" ? "Confirme que você tem 18 anos ou mais." : "Preencha: " + falta.closest("label").childNodes[0].textContent.trim() + "."; err.hidden = false; falta.focus(); return; }
+      if (d.cep.replace(/\D/g, "").length !== 8) { err.textContent = "Confira o CEP (8 números)."; err.hidden = false; return; }
+      err.hidden = true; btn.disabled = true; btn.textContent = "Criando seu pedido…";
+      const cliente = { nome: d.nome, whatsapp: d.whatsapp, email: d.email, cep: d.cep, endereco: d.endereco, numero: d.numero, complemento: d.complemento, bairro: d.bairro, cidade: d.cidade, uf: d.uf.toUpperCase() };
+      ls.set("vdb_cliente", JSON.stringify(cliente));
+      try {
+        const r = await api("criar_pedido", { cliente, site: d.site, obs: d.obs, pagamento: "Pix", frete, subtotal: sub, total_pix: total,
+          itens: lines.map(l => ({ id: l.id, nome: l.name, opcao: l.variant, qtd: l.qty, preco: l.price })) });
+        if (!r.ok) throw new Error(r.erro || "Não foi possível criar o pedido.");
+        myOrders.add({ id: r.id, token: r.token, total, em: new Date().toISOString() });
+        cart.clear();
+        location.hash = `#/pedido/${r.id}/${r.token}`;
+      } catch (ex) {
+        err.textContent = ex.message + " Tente de novo."; err.hidden = false; btn.disabled = false; btn.textContent = "Fazer pedido e pagar no Pix";
+      }
+    };
+  }
+
+  /* ---------- Página do pedido: Pix, comprovante e chat ---------- */
+  let orderTimer = null;
+  async function orderPage(id, token) {
+    app.innerHTML = `<div class="container static" style="text-align:center;padding-top:60px"><p>Carregando seu pedido…</p></div>`;
+    let r;
+    try { r = await api("ver_pedido", { id, token }); } catch { r = { ok: false, erro: "Sem conexão com a loja. Atualize a página." }; }
+    if (!r.ok) { app.innerHTML = `<div class="container static" style="text-align:center;padding-top:60px"><h1>Pedido não encontrado</h1><p>${esc(r.erro || "")}</p><br><a class="btn btn-primary" href="#/pedidos">Meus pedidos</a></div>`; return; }
+    myOrders.add({ id: r.pedido.id, token, total: r.pedido.total_pix, em: r.pedido.criado_em });
+    const p = r.pedido, valor = Number(p.total_pix), code = STORE.pix.chave ? pixPayload(valor, "VDB" + p.id) : "";
+    const steps = ["aguardando", "comprovante", "pago", "enviado", "entregue"], at = steps.indexOf(p.status);
+    const payable = p.status === "aguardando" || p.status === "comprovante";
+    app.innerHTML = `<div class="container">
+      <nav class="crumb"><a href="#/">Início</a>›<a href="#/pedidos">Meus pedidos</a>›<span>Pedido #${p.id}</span></nav>
+      <h1 class="page-title">Pedido #${p.id}</h1>
+      <p class="page-sub">Guarde este link: é por aqui que você acompanha o pedido e fala com a loja.</p>
+      ${p.status === "cancelado" ? `<p class="notice">Este pedido foi cancelado. Fale com a loja pelo chat abaixo se tiver dúvidas.</p>` :
+      `<ol class="steps">${["Pedido feito", "Comprovante enviado", "Pagamento confirmado", "Enviado", "Entregue"].map((t, i) => `<li class="${i <= Math.max(at, 0) ? "on" : ""}">${t}</li>`).join("")}</ol>`}
+      <div class="order-grid">
+        <div class="panel">
+          ${payable ? `
+          <h2>Pague com Pix</h2>
+          <div class="pix-box">
+            <div class="qr" id="qr">${code ? "Gerando QR Code…" : "A chave Pix da loja ainda não foi cadastrada."}</div>
+            <div>
+              <p class="pix-val">${brl(valor)}</p>
+              <p class="hint">Abra o app do seu banco, escolha <b>Pix › Ler QR Code</b> ou <b>Pix Copia e Cola</b> e cole o código abaixo.</p>
+              ${code ? `<textarea id="pixCode" readonly rows="3">${esc(code)}</textarea><button type="button" class="btn btn-ghost btn-block" id="copyPix">Copiar código Pix</button>` : ""}
+            </div>
+          </div>
+          <h2 style="margin-top:22px">Enviou o Pix? Mande o comprovante</h2>
+          <label class="drop"><input type="file" id="comp" accept="image/*,application/pdf" hidden><b>${p.tem_comprovante ? "Comprovante recebido ✓ (enviar outro)" : "Anexar foto ou PDF do comprovante"}</b><span class="hint">Tire um print da tela do banco ou envie o PDF.</span></label>
+          <p class="hint" id="compMsg"></p>` : `<h2>${esc(p.status_rotulo)}</h2>${p.rastreio ? `<p>Código de rastreio: <b>${esc(p.rastreio)}</b></p>` : ""}`}
+          <h2 style="margin-top:22px">Itens</h2>
+          <pre class="itens">${esc(p.itens)}</pre>
+          <div class="sum-row total"><span>Total no Pix</span><span>${brl(valor)}</span></div>
+        </div>
+        <div class="panel chat">
+          <h2>Chat com a loja</h2>
+          <div class="msgs" id="msgs"></div>
+          <form class="send" id="sendForm"><textarea id="msgTxt" rows="1" maxlength="1000" placeholder="Escreva sua mensagem…"></textarea><button class="btn btn-primary" aria-label="Enviar">Enviar</button></form>
+        </div>
+      </div></div>`;
+    drawMsgs(r.mensagens);
+    if (code && payable) {
+      loadQR().then(() => { const q = qrcode(0, "M"); q.addData(code); q.make(); $("#qr").innerHTML = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); })
+        .catch(() => { $("#qr").textContent = "Use o Pix Copia e Cola ao lado."; });
+      $("#copyPix").onclick = () => { navigator.clipboard.writeText(code).then(() => toast("Código Pix copiado!"), () => { $("#pixCode").select(); toast("Selecione e copie o código."); }); };
+    }
+    const comp = $("#comp");
+    if (comp) comp.onchange = async () => {
+      const f = comp.files[0]; if (!f) return;
+      const msg = $("#compMsg"); msg.textContent = "Enviando comprovante…";
+      try {
+        const data = await fileToData(f);
+        const res = await api("enviar_comprovante", { id, token, arquivo: data });
+        if (!res.ok) throw new Error(res.erro);
+        toast("Comprovante enviado! Vamos conferir e confirmar.");
+        orderPage(id, token);
+      } catch (ex) { msg.textContent = (ex.message || "Não foi possível enviar.") + " Tente de novo."; }
+    };
+    $("#sendForm").onsubmit = async e => {
+      e.preventDefault();
+      const t = $("#msgTxt"), texto = t.value.trim(); if (!texto) return;
+      t.value = ""; t.disabled = true;
+      try { const res = await api("enviar_mensagem", { id, token, texto }); if (!res.ok) throw new Error(res.erro); drawMsgs(res.mensagens); }
+      catch (ex) { toast(ex.message || "Mensagem não enviada."); t.value = texto; }
+      t.disabled = false; t.focus();
+    };
+    $("#msgTxt").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#sendForm").requestSubmit(); } };
+    clearInterval(orderTimer);
+    orderTimer = setInterval(async () => {
+      if (document.hidden || !location.hash.startsWith(`#/pedido/${id}/`)) return;
+      try { const res = await api("ver_pedido", { id, token }); if (res.ok) { drawMsgs(res.mensagens); if (res.pedido.status !== p.status) orderPage(id, token); } } catch {}
+    }, 10000);
+  }
+  function drawMsgs(ms) {
+    const box = $("#msgs"); if (!box) return;
+    const end = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+    box.innerHTML = ms.length ? ms.map(m => `<div class="m ${m.autor}">${esc(m.texto)}${m.anexo ? `<br><small>📎 anexo</small>` : ""}<small>${m.autor === "loja" ? STORE.name : "Você"} · ${new Date(m.em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</small></div>`).join("")
+      : `<p class="hint">Escreva aqui se tiver qualquer dúvida. A loja responde neste chat.</p>`;
+    if (end) box.scrollTop = box.scrollHeight;
+  }
+  function fileToData(f) {
+    return new Promise((ok, no) => {
+      if (f.size > 15 * 1024 * 1024) return no(new Error("Arquivo muito grande."));
+      const rd = new FileReader();
+      rd.onerror = () => no(new Error("Não foi possível ler o arquivo."));
+      if (f.type === "application/pdf") { if (f.size > 6 * 1024 * 1024) return no(new Error("PDF muito grande (máx. 6 MB).")); rd.onload = () => ok(rd.result); rd.readAsDataURL(f); return; }
+      if (!/^image\//.test(f.type)) return no(new Error("Envie uma foto ou PDF."));
+      rd.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", 0.85));
+        };
+        img.onerror = () => no(new Error("Imagem inválida."));
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    });
+  }
+  function ordersPage() {
+    const l = myOrders.all();
+    app.innerHTML = `<div class="container"><nav class="crumb"><a href="#/">Início</a>›<span>Meus pedidos</span></nav>
+      <h1 class="page-title">Meus pedidos</h1><p class="page-sub">Pedidos feitos neste aparelho. Toque em um pedido para pagar, enviar o comprovante ou falar com a loja.</p>
+      ${l.length ? `<div class="orders">${l.map(o => `<a class="panel order-row" href="#/pedido/${o.id}/${o.token}"><b>Pedido #${o.id}</b><span>${new Date(o.em).toLocaleDateString("pt-BR")}</span><span class="pix-val" style="font-size:18px">${brl(Number(o.total))}</span></a>`).join("")}</div>`
+        : `<div class="static" style="text-align:center"><p>Nenhum pedido neste aparelho ainda.</p><br><a class="btn btn-primary" href="#/categoria/pod-descartavel">Ver produtos</a></div>`}
+    </div>`;
   }
 
   /* ---------- Páginas institucionais ---------- */
   const PAGES = {
     sobre: ["Sobre nós", `A ${STORE.name} oferece pods, juices e acessórios selecionados, com atendimento próximo e entrega rápida para todo o Brasil.`],
-    garantia: ["Garantia", "Todos os produtos têm garantia contra defeito de fábrica. Entre em contato pelo WhatsApp em até 7 dias após o recebimento."],
+    garantia: ["Garantia", "Todos os produtos têm garantia contra defeito de fábrica. Fale com a loja pelo chat do seu pedido em até 7 dias após o recebimento."],
     privacidade: ["Política de privacidade", "Usamos seus dados apenas para processar e entregar seu pedido. Não compartilhamos informações com terceiros."],
-    "como-comprar": ["Como comprar", "Escolha o produto e as opções, adicione ao carrinho e finalize. Seu pedido chega no nosso WhatsApp para confirmação de frete e pagamento."],
+    "como-comprar": ["Como comprar", "Escolha o produto e o sabor, adicione ao carrinho e finalize com o endereço de entrega. Você paga com Pix (QR Code ou copia e cola), envia o comprovante no chat do pedido e acompanha tudo em Meus pedidos."],
     envio: ["Formas de envio", `Entregamos em qualquer lugar do Brasil em até ${STORE.deliveryDays} dias úteis após a confirmação do pagamento. Frete grátis em compras acima de ${brl(STORE.freeShippingFrom)}.`],
-    pagamento: ["Pagamento", `Pix com ${Math.round(STORE.pixDiscount * 100)}% de desconto ou cartão de crédito em até ${STORE.maxInstallments}x sem juros.`],
+    pagamento: ["Pagamento", `Pagamento por Pix, com ${Math.round(STORE.pixDiscount * 100)}% de desconto. O QR Code aparece logo depois que você faz o pedido.`],
     trocas: ["Trocas e devoluções", "Por questões de higiene, produtos abertos não podem ser trocados, exceto em caso de defeito de fábrica."],
-    obrigado: ["Pedido enviado! 💜", "Recebemos seu pedido pelo WhatsApp. Em instantes nossa equipe confirma o frete e o pagamento."]
+    obrigado: ["Pedido enviado! 💜", "Acompanhe em Meus pedidos."]
   };
   function page(slug) {
     const pg = PAGES[slug]; if (!pg) return notFound();
@@ -441,7 +645,7 @@
     const [path, qs] = (location.hash.slice(1) || "/").split("?");
     const q = new URLSearchParams(qs || "");
     const parts = path.split("/").filter(Boolean);
-    app.onclick = app.onchange = app.oninput = null; closeAll();
+    app.onclick = app.onchange = app.oninput = null; closeAll(); clearInterval(orderTimer);
     document.title = `${STORE.name} — Pods Descartáveis, Recarregáveis e Acessórios`;
     const top = parts[0] === "categoria" && catBySlug[parts[1]] ? (c => { while (c.parent && catById[c.parent]) c = catById[c.parent]; return c; })(catBySlug[parts[1]]) : null;
     $$(".nav-link").forEach(a => a.classList.toggle("active", !!top && a.getAttribute("href") === "#/categoria/" + top.slug));
@@ -464,6 +668,8 @@
     else if (parts[0] === "ofertas") listing({ key: "ofertas", title: "Ofertas", sub: "Preços especiais por tempo limitado.", crumbs: `${home_}<span>Ofertas</span>`, base: PRODUCTS.filter(p => p.old || (catBySlug.promocao && inCat(p, catBySlug.promocao.id))) });
     else if (parts[0] === "produto") product(parts[1]);
     else if (parts[0] === "checkout") checkout();
+    else if (parts[0] === "pedido" && parts[1] && parts[2]) orderPage(parts[1], parts[2]);
+    else if (parts[0] === "pedidos") ordersPage();
     else if (parts[0] === "pagina") page(parts[1]);
     else notFound();
     window.scrollTo({ top: 0, behavior: "instant" });
